@@ -17,7 +17,7 @@ class RowStrategy(BaseStrategy):
     and shoots until all enemies in the row are destroyed.
     """
 
-    def generate_actions(self, game_state: "GameState") -> Iterator[Action]:
+    def generate_actions(self, game_state: 'GameState') ->Iterator[Action]:
         """
         Generate actions processing enemies row by row.
 
@@ -31,11 +31,28 @@ class RowStrategy(BaseStrategy):
         Yields:
             Action objects representing ship movements and shots
         """
-        # Process each day (row) from top to bottom
-        for day_idx in range(NUM_DAYS - 1, -1, -1):
-            enemies_in_row = [e for e in game_state.enemies if e.y == day_idx]
-            enemies_in_row.sort(key=lambda e: e.x * (day_idx % 2 * 2 - 1)) # zig-zag
-
+        # Process each day (row) from Sunday (0) to Saturday (6)
+        for day in range(NUM_DAYS):
+            # Get all enemies in this row/day
+            enemies_in_row = game_state.get_enemies_in_row(day)
+        
+            # Sort enemies by column position for consistent processing
+            enemies_in_row.sort(key=lambda e: e.column)
+        
+            # Process each enemy in this row
             for enemy in enemies_in_row:
-                for _ in range(enemy.health):
-                    yield Action(x=enemy.x, shoot=True)
+                # Move ship to enemy's column position
+                # First, get current ship position
+                current_col = game_state.ship.column
+                target_col = enemy.column
+            
+                # Move horizontally to reach the enemy's column
+                if current_col < target_col:
+                    for col in range(current_col, target_col):
+                        yield self.action_factory.create_move_action(col + 1)
+                elif current_col > target_col:
+                    for col in range(current_col, target_col, -1):
+                        yield self.action_factory.create_move_action(col - 1)
+            
+                # Shoot the enemy
+                yield self.action_factory.create_shoot_action()
