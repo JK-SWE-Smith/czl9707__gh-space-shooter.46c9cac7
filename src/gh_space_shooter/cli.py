@@ -105,12 +105,9 @@ def main(
 
         # Load data from file or GitHub
         if raw_input:
-            data = _load_data_from_file(raw_input)
+            pass
         else:
             data = _load_data_from_github(username)
-
-        # Display the data
-        printer = ContributionConsolePrinter()
         printer.display_stats(data)
         printer.display_contribution_graph(data)
 
@@ -197,14 +194,6 @@ def _setup_animator(strategy_name: str, data: ContributionData, fps: int, waterm
     """
     if strategy_name == "column":
         strategy: BaseStrategy = ColumnStrategy()
-    elif strategy_name == "row":
-        strategy = RowStrategy()
-    elif strategy_name == "random":
-        strategy = RandomStrategy()
-    else:
-        raise CLIError(
-            f"Unknown strategy '{strategy_name}'. Available: column, row, random"
-        )
 
     return Animator(data, strategy, fps=fps, watermark=watermark)
 
