@@ -147,13 +147,6 @@ def _load_env_and_validate() -> str:
 def _load_data_from_file(file_path: str) -> ContributionData:
     """Load contribution data from a JSON file."""
     console.print(f"[bold blue]Loading data from {file_path}...[/bold blue]")
-    try:
-        with open(file_path, "r") as f:
-            return json.load(f)
-    except FileNotFoundError:
-        raise CLIError(f"File '{file_path}' not found")
-    except json.JSONDecodeError as e:
-        raise CLIError(f"Invalid JSON in '{file_path}': {e}")
 
 
 def _load_data_from_github(username: str) -> ContributionData:
