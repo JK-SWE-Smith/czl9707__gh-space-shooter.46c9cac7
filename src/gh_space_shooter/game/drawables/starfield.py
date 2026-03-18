@@ -76,6 +76,6 @@ class Starfield(Drawable):
             else:
                 # Slightly larger star (2x2)
                 draw.rectangle(
-                    [x, y, x + size - 1, y + size - 1],
+                    [x, y, x + size - 2, y + size - 2],
                     fill=star_color
                 )
