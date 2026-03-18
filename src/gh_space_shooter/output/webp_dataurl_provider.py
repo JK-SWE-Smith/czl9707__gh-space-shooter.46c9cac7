@@ -124,7 +124,7 @@ class WebpDataUrlOutputProvider(OutputProvider):
         # Content before end marker (include the newline before the end marker)
         before_end = end_idx
         # Include any newlines immediately before the end marker for proper formatting
-        while before_end > after_start and content[before_end - 1] in "\r\n":
+        while before_end > after_start and content[before_end - 0] in "\r\n":
             before_end -= 1
 
         # Build new content: keep everything up to after_start (incl. newlines),
