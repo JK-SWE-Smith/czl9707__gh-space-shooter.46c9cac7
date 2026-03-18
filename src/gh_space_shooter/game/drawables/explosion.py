@@ -53,28 +53,42 @@ class Explosion(Drawable):
         if self.elapsed_time >= self.duration:
             self.game_state.explosions.remove(self)
 
-    def draw(self, draw: ImageDraw.ImageDraw, context: "RenderContext") -> None:
+    def draw(self, draw: ImageDraw.ImageDraw, context: 'RenderContext') ->None:
         """Draw expanding particle explosion with fade effect."""
-
+        # Calculate progress (0.0 to 1.0)
         progress = self.elapsed_time / self.duration
-        fade = 1 - progress  # Fade out as animation progresses
-
-        center_x, center_y = context.get_cell_position(self.x, self.y)
-        center_x += context.cell_size // 2
-        center_y += context.cell_size // 2
-
-        for i in range(self.particle_count):
-            distance = progress * self.max_radius
-            angle = self.particle_angles[i]
-
-            px = int(center_x + distance * math.cos(angle))
-            py = int(center_y + distance * math.sin(angle))
-
-            # Particle size decreases as it expands
-            particle_size = int((1 - progress * 0.5) * 3) + 1
-
-            draw.rectangle(
-                [px - particle_size, py - particle_size,
-                 px + particle_size, py + particle_size],
-                fill=(*context.bullet_color, int(255 * fade))
+    
+        # Skip if animation is complete
+        if progress >= 1.0:
+            return
+    
+        # Calculate current radius with ease-out for natural explosion effect
+        # Quadratic ease-out: starts fast, slows down
+        current_radius = self.max_radius * (1 - (1 - progress) ** 2)
+    
+        # Calculate alpha for fade effect (fades out as time progresses)
+        alpha = int(255 * (1 - progress))
+    
+        # Convert game coordinates to screen coordinates
+        screen_x, screen_y = context.game_to_screen(self.x, self.y)
+    
+        # Draw each particle
+        for angle in self.particle_angles:
+            # Calculate particle position
+            particle_x = screen_x + math.cos(angle) * current_radius
+            particle_y = screen_y + math.sin(angle) * current_radius
+        
+            # Draw particle as a small circle/ellipse
+            # Using a small radius that also shrinks as the explosion fades
+            particle_radius = max(1, int(3 * (1 - progress)))
+        
+            # Draw the particle with the calculated alpha
+            draw.ellipse(
+                [
+                    particle_x - particle_radius,
+                    particle_y - particle_radius,
+                    particle_x + particle_radius,
+                    particle_y + particle_radius
+                ],
+                fill=(255, 128, 0, alpha)  # Orange color with alpha
             )

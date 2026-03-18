@@ -133,7 +133,6 @@ class WebpDataUrlOutputProvider(OutputProvider):
         img_with_newline = img_tag if before_end > after_start else img_tag + "\n"
         new_content = (
             content[:after_start] +
-            img_with_newline +
             content[before_end:]
         )
 
