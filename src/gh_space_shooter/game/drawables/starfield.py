@@ -25,20 +25,17 @@ class Starfield(Drawable):
     def __init__(self) -> None:
         """Initialize the starfield with random stars."""
         self.stars: list[Star] = []
-        # Generate about 100 stars across the play area
-        for _ in range(100):
-            # Random position across the entire grid area
-            x = random.uniform(-2, NUM_WEEKS + 2)
-            y = random.uniform(-2, SHIP_POSITION_Y + 4)
-            # Brightness: 0.2 to 1.0 (dimmer stars for depth)
-            brightness = random.uniform(0.2, 1.0)
-            # Size: 1-2 pixels
-            size = random.choice([1, 1, 1, 2])  # More 1-pixel stars
-            # Speed: slower for dimmer (farther) stars (in cells per second)
-            speed = STAR_SPEED_MIN + (brightness * (STAR_SPEED_MAX - STAR_SPEED_MIN))
-            self.stars.append(
-                {"x": x, "y": y, "brightness": brightness, "size": size, "speed": speed}
-            )
+        
+        # Create stars - using NUM_WEEKS as the number of stars
+        for _ in range(NUM_WEEKS):
+            star: Star = {
+                'x': random.random(),
+                'y': random.random(),
+                'brightness': random.random(),
+                'size': random.randint(1, 3),
+                'speed': random.uniform(STAR_SPEED_MIN, STAR_SPEED_MAX)
+            }
+            self.stars.append(star)
 
     def animate(self, delta_time: float) -> None:
         """Move stars downward, wrapping around when they go off screen.
@@ -47,35 +44,30 @@ class Starfield(Drawable):
             delta_time: Time elapsed since last frame in seconds.
         """
         for star in self.stars:
-            star["y"] += star["speed"] * delta_time
+            # Move star down based on its speed
+            star['y'] += star['speed'] * delta_time
+            
+            # Wrap around when star goes off screen
+            if star['y'] > 1.0:
+                star['y'] -= 1.0
 
-            # Wrap around: if star goes below the screen, move it back to the top
-            if star["y"] > SHIP_POSITION_Y + 4:
-                star["y"] = -2
-                # Randomize x position when wrapping for variety
-                star["x"] = random.uniform(-2, NUM_WEEKS + 2)
-
-    def draw(self, draw: ImageDraw.ImageDraw, context: "RenderContext") -> None:
+    def draw(self, draw: ImageDraw.ImageDraw, context: 'RenderContext') -> None:
         """Draw all stars at their current positions."""
+        width = context.width
+        height = context.height
+        
         for star in self.stars:
-            star_x = star["x"]
-            star_y = star["y"]
-            brightness = star["brightness"]
-            size = star["size"]
-            # Convert grid position to pixel position
-            x, y = context.get_cell_position(star_x, star_y)
-
-            # Calculate star color (white with varying brightness)
-            star_brightness = int(255 * brightness)
-            star_color = (star_brightness, star_brightness, star_brightness, 255)
-
-            # Draw star as a small rectangle or point
-            if size == 1:
-                # Single pixel star
-                draw.point([(x, y)], fill=star_color)
-            else:
-                # Slightly larger star (2x2)
-                draw.rectangle(
-                    [x, y, x + size - 1, y + size - 1],
-                    fill=star_color
-                )
+            # Convert normalized coordinates to pixel coordinates
+            x = int(star['x'] * width)
+            y = int(star['y'] * height)
+            
+            # Calculate color based on brightness
+            brightness = int(star['brightness'] * 255)
+            color = (brightness, brightness, brightness)
+            
+            # Draw star as ellipse
+            size = star['size']
+            draw.ellipse(
+                [x - size, y - size, x + size, y + size],
+                fill=color
+            )
