@@ -23,9 +23,10 @@ class WebpDataUrlOutputProvider(OutputProvider):
         Args:
             output_path: Path to the text file where the HTML img tag will be written
         """
-        super().__init__(output_path)
+        self.output_path = output_path
 
-    def encode(self, frames: Iterator[Image.Image], frame_duration: int) -> bytes:
+    def encode(self, frames: Iterator[Image.Image], frame_duration: int
+        ) -> bytes:
         """
         Encode frames as a WebP data URL.
 
@@ -36,32 +37,41 @@ class WebpDataUrlOutputProvider(OutputProvider):
         Returns:
             The data URL string as bytes (for consistency with other providers)
         """
-        frame_list = list(frames)
-
-        if not frame_list:
-            data_url = ""
-        else:
-            # Encode as WebP using same settings as WebPOutputProvider
-            buffer = BytesIO()
-            frame_list[0].save(
+        # Convert iterator to list to allow multiple uses
+        frames_list = list(frames)
+        
+        if not frames_list:
+            raise ValueError("No frames provided")
+        
+        # Create a BytesIO buffer to hold the WebP data
+        buffer = BytesIO()
+        
+        # Save as animated WebP
+        first_frame = frames_list[0]
+        if len(frames_list) > 1:
+            # For animated WebP
+            first_frame.save(
                 buffer,
-                format="webp",
+                format='WEBP',
                 save_all=True,
-                append_images=frame_list[1:],
+                append_images=frames_list[1:],
                 duration=frame_duration,
-                loop=0,
-                lossless=True,
-                quality=100,
-                method=4,
+                loop=0
             )
-
-            # Convert to data URL
-            webp_bytes = buffer.getvalue()
-            base64_data = base64.b64encode(webp_bytes).decode("ascii")
-            data_url = f"data:image/webp;base64,{base64_data}"
-
-        # Return data URL as bytes
-        return data_url.encode("utf-8")
+        else:
+            # Single frame
+            first_frame.save(buffer, format='WEBP')
+        
+        # Get the WebP bytes
+        webp_data = buffer.getvalue()
+        
+        # Encode as base64
+        base64_data = base64.b64encode(webp_data).decode('ascii')
+        
+        # Create data URL
+        data_url = f"data:image/webp;base64,{base64_data}"
+        
+        return data_url.encode('utf-8')
 
     def write(self, data: bytes) -> None:
         """
@@ -76,67 +86,40 @@ class WebpDataUrlOutputProvider(OutputProvider):
         Raises:
             ValueError: If section markers are missing or in wrong order
         """
-        data_url = data.decode("utf-8")
-        # Wrap in HTML img tag
-        img_tag = f'<img src="{data_url}" />'
-
-        # Try to create new file exclusively (avoids TOCTOU race condition)
-        try:
-            with open(self.path, "x") as f:
-                # Wrap content in section markers
-                f.write(_SECTION_START_MARKER + "\n")
-                f.write(img_tag + "\n")
-                f.write(_SECTION_END_MARKER + "\n")
-            return
-        except FileExistsError:
-            # File exists - read contents
-            with open(self.path, "r") as f:
-                content = f.read()
-
-        # Find start and end markers
-        start_idx = content.find(_SECTION_START_MARKER)
-        end_idx = content.find(_SECTION_END_MARKER)
-
-        # Validate markers exist
-        if start_idx == -1:
-            raise ValueError(
-                f"Start marker '{_SECTION_START_MARKER}' not found in file. "
-                f"Please add both '{_SECTION_START_MARKER}' and '{_SECTION_END_MARKER}' markers to your file."
-            )
-        if end_idx == -1:
-            raise ValueError(
-                f"End marker '{_SECTION_END_MARKER}' not found in file. "
-                f"Please add both '{_SECTION_START_MARKER}' and '{_SECTION_END_MARKER}' markers to your file."
-            )
-
-        # Validate marker order
-        if start_idx > end_idx:
-            raise ValueError(
-                f"Start marker '{_SECTION_START_MARKER}' must appear before end marker '{_SECTION_END_MARKER}'."
-            )
-
-        # Calculate positions for content replacement
-        # Content after start marker (skip newlines to insert after them)
-        after_start = start_idx + len(_SECTION_START_MARKER)
-        while after_start < len(content) and content[after_start] in "\r\n":
-            after_start += 1
-
-        # Content before end marker (include the newline before the end marker)
-        before_end = end_idx
-        # Include any newlines immediately before the end marker for proper formatting
-        while before_end > after_start and content[before_end - 1] in "\r\n":
-            before_end -= 1
-
-        # Build new content: keep everything up to after_start (incl. newlines),
-        # add img tag with newline if needed, then keep everything from before_end
-        # If before_end == after_start, the section was empty - add a newline
-        img_with_newline = img_tag if before_end > after_start else img_tag + "\n"
-        new_content = (
-            content[:after_start] +
-            img_with_newline +
-            content[before_end:]
-        )
-
-        # Write back
-        with open(self.path, "w") as f:
+        # Decode the data URL from bytes
+        data_url = data.decode('utf-8')
+        
+        # Create HTML img tag
+        html_content = f'<img src="{data_url}" alt="Animated WebP" />'
+        
+        # Check if file exists
+        if os.path.exists(self.output_path):
+            # Read existing content
+            with open(self.output_path, 'r', encoding='utf-8') as f:
+                existing_content = f.read()
+            
+            # Validate markers exist
+            if _SECTION_START_MARKER not in existing_content:
+                raise ValueError("Missing START_SECTION marker in existing file")
+            
+            if _SECTION_END_MARKER not in existing_content:
+                raise ValueError("Missing END_SECTION marker in existing file")
+            
+            # Check order of markers
+            start_idx = existing_content.find(_SECTION_START_MARKER)
+            end_idx = existing_content.find(_SECTION_END_MARKER)
+            
+            if start_idx > end_idx:
+                raise ValueError("Section markers in wrong order")
+            
+            # Replace content between markers
+            before = existing_content[:start_idx + len(_SECTION_START_MARKER)]
+            after = existing_content[end_idx:]
+            new_content = before + "\n" + html_content + "\n" + after
+        else:
+            # New file - wrap content in section markers
+            new_content = _SECTION_START_MARKER + "\n" + html_content + "\n" + _SECTION_END_MARKER
+        
+        # Write to file
+        with open(self.output_path, 'w', encoding='utf-8') as f:
             f.write(new_content)
