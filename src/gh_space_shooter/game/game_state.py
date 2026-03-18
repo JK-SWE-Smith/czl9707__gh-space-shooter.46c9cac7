@@ -53,9 +53,12 @@ class GameState(Drawable):
         """Check if game is complete (all enemies destroyed)."""
         return len(self.enemies) == 0
 
-    def can_take_action(self) -> bool:
+    def can_take_action(self) ->bool:
         """Check if ship can take an action (not moving and can shoot)."""
-        return not self.ship.is_moving() and self.ship.can_shoot()
+        """TODO: Implement this function"""
+        not_moving = self.ship.velocity_x == 0 and self.ship.velocity_y == 0
+        can_shoot = self.ship.shoot_cooldown <= 0
+        return not_moving and can_shoot
 
     def animate(self, delta_time: float) -> None:
         """Update all game objects for next frame.
@@ -71,14 +74,3 @@ class GameState(Drawable):
             bullet.animate(delta_time)
         for explosion in self.explosions:
             explosion.animate(delta_time)
-
-    def draw(self, draw: ImageDraw.ImageDraw, context: "RenderContext") -> None:
-        """Draw all game objects including the grid."""
-        self.starfield.draw(draw, context)
-        for enemy in self.enemies:
-            enemy.draw(draw, context)
-        for explosion in self.explosions:
-            explosion.draw(draw, context)
-        for bullet in self.bullets:
-            bullet.draw(draw, context)
-        self.ship.draw(draw, context)
