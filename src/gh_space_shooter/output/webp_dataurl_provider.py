@@ -76,67 +76,41 @@ class WebpDataUrlOutputProvider(OutputProvider):
         Raises:
             ValueError: If section markers are missing or in wrong order
         """
+        # Decode the data URL from bytes to string
         data_url = data.decode("utf-8")
-        # Wrap in HTML img tag
+    
+        # Create the HTML img tag
         img_tag = f'<img src="{data_url}" />'
-
-        # Try to create new file exclusively (avoids TOCTOU race condition)
-        try:
-            with open(self.path, "x") as f:
-                # Wrap content in section markers
-                f.write(_SECTION_START_MARKER + "\n")
-                f.write(img_tag + "\n")
-                f.write(_SECTION_END_MARKER + "\n")
-            return
-        except FileExistsError:
-            # File exists - read contents
-            with open(self.path, "r") as f:
-                content = f.read()
-
-        # Find start and end markers
-        start_idx = content.find(_SECTION_START_MARKER)
-        end_idx = content.find(_SECTION_END_MARKER)
-
-        # Validate markers exist
-        if start_idx == -1:
-            raise ValueError(
-                f"Start marker '{_SECTION_START_MARKER}' not found in file. "
-                f"Please add both '{_SECTION_START_MARKER}' and '{_SECTION_END_MARKER}' markers to your file."
+    
+        # Create the full content with section markers
+        content = f"{_SECTION_START_MARKER}\n{img_tag}\n{_SECTION_END_MARKER}"
+    
+        # Check if file exists
+        if os.path.exists(self.output_path):
+            # Read existing content
+            with open(self.output_path, 'r', encoding='utf-8') as f:
+                existing_content = f.read()
+        
+            # Validate and replace content between markers
+            start_idx = existing_content.find(_SECTION_START_MARKER)
+            end_idx = existing_content.find(_SECTION_END_MARKER)
+        
+            if start_idx == -1 or end_idx == -1:
+                raise ValueError("Section markers missing or in wrong order")
+        
+            if start_idx >= end_idx:
+                raise ValueError("Section markers in wrong order")
+        
+            # Replace content between markers
+            new_content = (
+                existing_content[:start_idx] + 
+                content + 
+                existing_content[end_idx + len(_SECTION_END_MARKER):]
             )
-        if end_idx == -1:
-            raise ValueError(
-                f"End marker '{_SECTION_END_MARKER}' not found in file. "
-                f"Please add both '{_SECTION_START_MARKER}' and '{_SECTION_END_MARKER}' markers to your file."
-            )
-
-        # Validate marker order
-        if start_idx > end_idx:
-            raise ValueError(
-                f"Start marker '{_SECTION_START_MARKER}' must appear before end marker '{_SECTION_END_MARKER}'."
-            )
-
-        # Calculate positions for content replacement
-        # Content after start marker (skip newlines to insert after them)
-        after_start = start_idx + len(_SECTION_START_MARKER)
-        while after_start < len(content) and content[after_start] in "\r\n":
-            after_start += 1
-
-        # Content before end marker (include the newline before the end marker)
-        before_end = end_idx
-        # Include any newlines immediately before the end marker for proper formatting
-        while before_end > after_start and content[before_end - 1] in "\r\n":
-            before_end -= 1
-
-        # Build new content: keep everything up to after_start (incl. newlines),
-        # add img tag with newline if needed, then keep everything from before_end
-        # If before_end == after_start, the section was empty - add a newline
-        img_with_newline = img_tag if before_end > after_start else img_tag + "\n"
-        new_content = (
-            content[:after_start] +
-            img_with_newline +
-            content[before_end:]
-        )
-
-        # Write back
-        with open(self.path, "w") as f:
+        else:
+            # New file - just write the content with markers
+            new_content = content
+    
+        # Write to file
+        with open(self.output_path, 'w', encoding='utf-8') as f:
             f.write(new_content)
