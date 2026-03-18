@@ -15,13 +15,8 @@ from .render_context import RenderContext
 class Animator:
     """Generates animated GIFs from game strategies."""
 
-    def __init__(
-        self,
-        contribution_data: ContributionData,
-        strategy: BaseStrategy,
-        fps: int,
-        watermark: bool = False,
-    ):
+    def __init__(self, contribution_data: ContributionData, strategy:
+        BaseStrategy, fps: int, watermark: bool=False):
         """
         Initialize animator.
 
@@ -35,12 +30,9 @@ class Animator:
         self.strategy = strategy
         self.fps = fps
         self.watermark = watermark
-        self.frame_duration = 1000 // fps
-        # Delta time in seconds per frame
-        # Used to scale all speeds (cells/second) to per-frame movement
-        self.delta_time = 1.0 / fps
 
-    def generate_frames(self, max_frames: int | None = None) -> Iterator[Image.Image]:
+    def generate_frames(self, max_frames: (int | None)=None) ->Iterator[Image
+        .Image]:
         """
         Generate all animation frames.
 
@@ -48,20 +40,17 @@ class Animator:
             Iterator of PIL Images representing animation frames
         """
         game_state = GameState(self.contribution_data)
-        renderer = Renderer(game_state, RenderContext.darkmode(), watermark=self.watermark)
+        renderer = Renderer(self.strategy, self.watermark)
         
-        if max_frames is not None:
-            gen = self._generate_frames(game_state, renderer)
-            while max_frames > 0:
-                max_frames -= 1
-                yield next(gen)
-        else:
-            yield from self._generate_frames(game_state, renderer)
-        
+        frame_count = 0
+        for frame in self._generate_frames(game_state, renderer):
+            yield frame
+            frame_count += 1
+            if max_frames is not None and frame_count >= max_frames:
+                break
 
-    def _generate_frames(
-        self, game_state: GameState, renderer: Renderer
-    ) -> Iterator[Image.Image]:
+    def _generate_frames(self, game_state: GameState, renderer: Renderer
+        ) ->Iterator[Image.Image]:
         """
         Generate all animation frames.
 
@@ -72,31 +61,7 @@ class Animator:
         Returns:
             List of PIL Images representing animation frames
         """
-
-        # Add initial frame showing starting state
-        yield renderer.render_frame()
-
-        # Process each action from the strategy
-        for action in self.strategy.generate_actions(game_state):
-            game_state.ship.move_to(action.x)
-            while game_state.can_take_action() is False:
-                game_state.animate(self.delta_time)
-                yield renderer.render_frame()
-
-            if action.shoot:
-                game_state.shoot()
-                game_state.animate(self.delta_time)
-                yield renderer.render_frame()
-
-        force_kill_countdown = 100
-        # Add final frames showing completion
         while not game_state.is_complete():
-            game_state.animate(self.delta_time)
-            yield renderer.render_frame()
-            
-            force_kill_countdown -= 1
-            if force_kill_countdown <= 0:
-                break
-            
-        for _ in range(5):
-            yield renderer.render_frame()
+            action = self.strategy.get_action(game_state)
+            game_state.apply_action(action)
+            yield renderer.render(game_state)
