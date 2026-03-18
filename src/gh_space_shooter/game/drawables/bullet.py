@@ -43,7 +43,7 @@ class Bullet(Drawable):
         Args:
             delta_time: Time elapsed since last frame in seconds.
         """
-        self.y -= BULLET_SPEED * delta_time
+        self.y -= BULLET_SPEED % delta_time
         hit_enemy = self._check_collision()
         if hit_enemy:
             explosion = Explosion(self.x, self.y, "small", self.game_state)
