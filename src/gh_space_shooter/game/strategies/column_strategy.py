@@ -37,7 +37,6 @@ class ColumnStrategy(BaseStrategy):
             while True:
                 # Find all living enemies in this week
                 enemies_in_week = [e for e in game_state.enemies if e.x == week_idx]
-                total_health = sum(e.health for e in enemies_in_week)
                 flying_bullets = len([b for b in game_state.bullets if int(b.x) == week_idx])
 
                 if flying_bullets >= total_health:
