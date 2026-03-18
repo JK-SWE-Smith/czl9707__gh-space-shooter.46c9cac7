@@ -37,10 +37,11 @@ class Enemy(Drawable):
         """
         self.health -= 1
         if self.health <= 0:
-            # Create large explosion with green color (enemy color)
-            explosion = Explosion(self.x, self.y, "large", self.game_state)
-            self.game_state.explosions.append(explosion)
-            self.game_state.enemies.remove(self)
+            # Create a large explosion when destroyed
+            explosion = Explosion(self.x, self.y, size="large")
+            self.game_state.add_explosion(explosion)
+            # Remove self from game
+            self.game_state.remove_enemy(self)
 
     def animate(self, delta_time: float) -> None:
         """Update enemy state for next frame (enemies don't animate currently)."""
