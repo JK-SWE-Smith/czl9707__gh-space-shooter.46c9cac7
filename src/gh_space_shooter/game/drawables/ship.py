@@ -15,12 +15,13 @@ if TYPE_CHECKING:
 class Ship(Drawable):
     """Represents the player's ship."""
 
-    def __init__(self, game_state: "GameState"):
+    def __init__(self, game_state: 'GameState'):
         """Initialize the ship at starting position."""
-        self.x: float = 25  # Start middle of screen
+        self.x = game_state.width // 2
+        self.y = SHIP_POSITION_Y
         self.target_x = self.x
-        self.shoot_cooldown = 0.0  # Seconds until ship can shoot again
-        self.game_state = game_state
+        self.shoot_cooldown = 0.3  # seconds between shots
+        self.shoot_timer = 0.0  # time since last shot
 
     def move_to(self, x: int):
         """
@@ -33,11 +34,11 @@ class Ship(Drawable):
 
     def is_moving(self) -> bool:
         """Check if ship is moving to a new position."""
-        return self.x != self.target_x
+        return self.x != self.target_y
 
     def can_shoot(self) -> bool:
         """Check if ship can shoot (cooldown has finished)."""
-        return self.shoot_cooldown <= 0
+        return self.shoot_timer <= 0.0
 
     def animate(self, delta_time: float) -> None:
         """Update ship position, moving toward target at constant speed.
@@ -45,68 +46,35 @@ class Ship(Drawable):
         Args:
             delta_time: Time elapsed since last frame in seconds.
         """
-        delta_x = SHIP_SPEED * delta_time
-        if self.x < self.target_x:
-            self.x = min(self.x + delta_x, self.target_x)
-        elif self.x > self.target_x:
-            self.x = max(self.x - delta_x, self.target_x)
+        # Update shoot cooldown timer
+        if self.shoot_timer > 0:
+            self.shoot_timer -= delta_time
+        
+        # Move toward target
+        if self.is_moving():
+            distance = self.target_x - self.x
+            move_amount = SHIP_SPEED * delta_time
+            
+            if abs(distance) <= move_amount:
+                self.x = self.target_x
+            else:
+                self.x += move_amount if distance > 0 else -move_amount
 
-        # Decrement shoot cooldown (scaled by delta_time)
-        if self.shoot_cooldown > 0:
-            self.shoot_cooldown -= delta_time
-
-    def draw(self, draw: ImageDraw.ImageDraw, context: "RenderContext") -> None:
+    def draw(self, draw: ImageDraw.ImageDraw, context: 'RenderContext') -> None:
         """Draw a simple Galaga-style ship."""
-        x, y = context.get_cell_position(self.x, SHIP_POSITION_Y)
-
-        # Calculate ship dimensions
-        center_x = x + context.cell_size // 2
-        height = context.cell_size
-        wing_width = 8
-
-        # Draw left wing
-        draw.polygon(
-            [
-                (center_x - 2, y + height * 0.5),
-                (center_x - wing_width, y + height * 0.8),
-                (center_x - wing_width, y + height * 1),
-                (center_x - 2, y + height * 0.7),
-            ],
-            fill=(*context.ship_color, 128)
-        )
-        draw.rectangle(
-            [
-                center_x - wing_width - 1, y + height * 0.5,
-                center_x - wing_width, y + height * 1, 
-            ],
-            fill=context.ship_color
-        )
-
-        # Draw right wing
-        draw.polygon(
-            [
-                (center_x + 2, y + height * 0.5),
-                (center_x + wing_width, y + height * 0.8),
-                (center_x + wing_width, y + height * 1),
-                (center_x + 2, y + height * 0.7),
-            ],
-            fill=(*context.ship_color, 128)
-        )
-        draw.rectangle(
-            [
-                center_x + wing_width, y + height * 0.5, 
-                center_x + wing_width + 1, y + height * 1
-            ],
-            fill=context.ship_color
-        )
-
-
-        draw.polygon(
-            [
-                (center_x, y),
-                (center_x - 3, y + height * 0.7),
-                (center_x, y + height),
-                (center_x + 3, y + height * 0.7),
-            ],
-            fill=context.ship_color
-        )
+        # Draw a simple triangular ship shape
+        ship_width = 30
+        ship_height = 20
+        
+        # Triangle points (pointing up)
+        top = (self.x, self.y - ship_height // 2)
+        bottom_left = (self.x - ship_width // 2, self.y + ship_height // 2)
+        bottom_right = (self.x + ship_width // 2, self.y + ship_height // 2)
+        
+        # Draw filled triangle
+        draw.polygon([top, bottom_left, bottom_right], fill='cyan', outline='white')
+        
+        # Draw cockpit detail
+        cockpit_top = (self.x, self.y - ship_height // 4)
+        cockpit_bottom = (self.x, self.y + ship_height // 4)
+        draw.line([cockpit_top, cockpit_bottom], fill='blue', width=2)
