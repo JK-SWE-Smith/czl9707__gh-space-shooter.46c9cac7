@@ -28,56 +28,22 @@ class CLIError(Exception):
     pass
 
 
-def main(
-    username: str = typer.Argument(None, help="GitHub username to fetch data for"),
-    raw_input: str = typer.Option(
-        None,
-        "--raw-input",
-        "--raw-in",
-        "-ri",
-        help="Load contribution data from JSON file (skips GitHub API call)",
-    ),
-    raw_output: str = typer.Option(
-        None,
-        "--raw-output",
-        "--raw-out",
-        "-ro",
-        help="Save contribution data to JSON file",
-    ),
-    out: str = typer.Option(
-        None,
-        "--output",
-        "-out",
-        "-o",
-        help="Generate animated visualization (GIF or WebP)",
-    ),
-    write_dataurl_to: str = typer.Option(
-        None,
-        "--write-dataurl-to",
-        help="Generate WebP as data URL and write to text file",
-    ),
-    strategy: str = typer.Option(
-        "random",
-        "--strategy",
-        "-s",
-        help="Strategy for clearing enemies (column, row, random)",
-    ),
-    fps: int = typer.Option(
-        DEFAULT_FPS,
-        "--fps",
-        help="Frames per second for the animation",
-    ),
-    max_frames: int | None = typer.Option(
-        None,
-        "--max-frame",
-        help="Maximum number of frames to generate",
-    ),
-    watermark: bool = typer.Option(
-        False,
-        "--watermark",
-        help="Add watermark to the GIF",
-    ),
-) -> None:
+def main(username: str=typer.Argument(None, help=
+    'GitHub username to fetch data for'), raw_input: str=typer.Option(None,
+    '--raw-input', '--raw-in', '-ri', help=
+    'Load contribution data from JSON file (skips GitHub API call)'),
+    raw_output: str=typer.Option(None, '--raw-output', '--raw-out', '-ro',
+    help='Save contribution data to JSON file'), out: str=typer.Option(None,
+    '--output', '-out', '-o', help=
+    'Generate animated visualization (GIF or WebP)'), write_dataurl_to: str
+    =typer.Option(None, '--write-dataurl-to', help=
+    'Generate WebP as data URL and write to text file'), strategy: str=
+    typer.Option('random', '--strategy', '-s', help=
+    'Strategy for clearing enemies (column, row, random)'), fps: int=typer.
+    Option(DEFAULT_FPS, '--fps', help='Frames per second for the animation'
+    ), max_frames: (int | None)=typer.Option(None, '--max-frame', help=
+    'Maximum number of frames to generate'), watermark: bool=typer.Option(
+    False, '--watermark', help='Add watermark to the GIF')) ->None:
     """
     Fetch or load GitHub contribution graph data and display it.
 
@@ -91,46 +57,26 @@ def main(
       # Load from saved file
       gh-space-shooter --raw-input data.json
     """
-    try:
-        if not username:
-            raise CLIError("Username is required")
+    # Load data from file or GitHub
+    if raw_input:
+        data = _load_data_from_file(raw_input)
+    elif username:
+        data = _load_data_from_github(username)
+    else:
+        raise CLIError("Either --raw-input or username is required")
 
-        # Validate mutual exclusivity of output options
-        if out and write_dataurl_to:
-            raise CLIError(
-                "Cannot specify both --output and --write-dataurl-to. Choose one."
-            )
-        if not out and not write_dataurl_to:
-            out = f"{username}-gh-space-shooter.gif"
+    # Save to file if requested
+    if raw_output:
+        _save_data_to_file(data, raw_output)
 
-        # Load data from file or GitHub
-        if raw_input:
-            data = _load_data_from_file(raw_input)
-        else:
-            data = _load_data_from_github(username)
+    # Generate output if requested
+    if out:
+        provider = _resolve_provider(out, False)
+        _generate_output(data, provider, strategy, fps, watermark, max_frames)
 
-        # Display the data
-        printer = ContributionConsolePrinter()
-        printer.display_stats(data)
-        printer.display_contribution_graph(data)
-
-        # Save to file if requested
-        if raw_output:
-            _save_data_to_file(data, raw_output)
-
-        # Generate output if requested
-        if write_dataurl_to or out:
-            output_path = write_dataurl_to or out
-            provider = _resolve_provider(output_path, bool(write_dataurl_to))
-            _generate_output(data, provider, strategy, fps, watermark, max_frames)
-
-    except CLIError as e:
-        err_console.print(f"[bold red]Error:[/bold red] {e}")
-        sys.exit(1)
-
-    except Exception as e:
-        err_console.print(f"[bold red]Unexpected error:[/bold red] {e}")
-        sys.exit(1)
+    if write_dataurl_to:
+        provider = _resolve_provider(write_dataurl_to, True)
+        _generate_output(data, provider, strategy, fps, watermark, max_frames)
 
 
 def _load_env_and_validate() -> str:
@@ -147,13 +93,6 @@ def _load_env_and_validate() -> str:
 def _load_data_from_file(file_path: str) -> ContributionData:
     """Load contribution data from a JSON file."""
     console.print(f"[bold blue]Loading data from {file_path}...[/bold blue]")
-    try:
-        with open(file_path, "r") as f:
-            return json.load(f)
-    except FileNotFoundError:
-        raise CLIError(f"File '{file_path}' not found")
-    except json.JSONDecodeError as e:
-        raise CLIError(f"Invalid JSON in '{file_path}': {e}")
 
 
 def _load_data_from_github(username: str) -> ContributionData:
