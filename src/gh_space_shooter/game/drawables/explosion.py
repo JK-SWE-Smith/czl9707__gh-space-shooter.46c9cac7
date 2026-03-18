@@ -43,7 +43,7 @@ class Explosion(Drawable):
         self.particle_count = EXPLOSION_PARTICLE_COUNT_SMALL if size == "small" else EXPLOSION_PARTICLE_COUNT_LARGE
         self.particle_angles = [random.uniform(0, 2 * math.pi) for _ in range(self.particle_count)]
 
-    def animate(self, delta_time: float) -> None:
+    def animate(self, delta_time: float) ->None:
         """Progress the explosion animation and remove when complete.
 
         Args:
@@ -51,7 +51,7 @@ class Explosion(Drawable):
         """
         self.elapsed_time += delta_time
         if self.elapsed_time >= self.duration:
-            self.game_state.explosions.remove(self)
+            self.game_state.remove_drawable(self)
 
     def draw(self, draw: ImageDraw.ImageDraw, context: "RenderContext") -> None:
         """Draw expanding particle explosion with fade effect."""
