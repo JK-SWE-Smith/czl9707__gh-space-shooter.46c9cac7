@@ -37,8 +37,6 @@ class Enemy(Drawable):
         """
         self.health -= 1
         if self.health <= 0:
-            # Create large explosion with green color (enemy color)
-            explosion = Explosion(self.x, self.y, "large", self.game_state)
             self.game_state.explosions.append(explosion)
             self.game_state.enemies.remove(self)
 
