@@ -32,10 +32,8 @@ class GameState(Drawable):
 
     def _initialize_enemies(self, contribution_data: ContributionData):
         """Create enemies based on contribution levels."""
-        weeks = contribution_data["weeks"]
         for week_idx, week in enumerate(weeks):
             for day_idx, day in enumerate(week["days"]):
-                level = day["level"]
                 if level <= 0:
                     continue
                 enemy = Enemy(x=week_idx, y=day_idx, health=level, game_state=self)
@@ -72,13 +70,25 @@ class GameState(Drawable):
         for explosion in self.explosions:
             explosion.animate(delta_time)
 
-    def draw(self, draw: ImageDraw.ImageDraw, context: "RenderContext") -> None:
+    def draw(self, draw: ImageDraw.ImageDraw, context: 'RenderContext') ->None:
         """Draw all game objects including the grid."""
+        # Draw background starfield
         self.starfield.draw(draw, context)
+    
+        # Draw the grid
+        context.draw_grid(draw)
+    
+        # Draw enemies
         for enemy in self.enemies:
             enemy.draw(draw, context)
-        for explosion in self.explosions:
-            explosion.draw(draw, context)
+    
+        # Draw bullets
         for bullet in self.bullets:
             bullet.draw(draw, context)
+    
+        # Draw ship
         self.ship.draw(draw, context)
+    
+        # Draw explosions (on top)
+        for explosion in self.explosions:
+            explosion.draw(draw, context)
