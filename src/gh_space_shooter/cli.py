@@ -245,9 +245,6 @@ def _generate_output(
         ext = Path(provider.path).suffix[1:].upper()
         console.print(f"\n[bold blue]Generating {ext} animation...[/bold blue]")
 
-    # Setup strategy and animator
-    animator = _setup_animator(strategy_name, data, fps, watermark)
-
     # Encode and write
     try:
         encoded = provider.encode(animator.generate_frames(max_frames), 1000 // fps)
