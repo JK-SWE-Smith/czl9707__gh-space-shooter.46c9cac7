@@ -49,14 +49,14 @@ class Animator:
         """
         game_state = GameState(self.contribution_data)
         renderer = Renderer(game_state, RenderContext.darkmode(), watermark=self.watermark)
-        
+    
         if max_frames is not None:
+            yield from self._generate_frames(game_state, renderer)
+        else:
             gen = self._generate_frames(game_state, renderer)
             while max_frames > 0:
                 max_frames -= 1
                 yield next(gen)
-        else:
-            yield from self._generate_frames(game_state, renderer)
         
 
     def _generate_frames(
