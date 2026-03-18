@@ -191,22 +191,23 @@ def _resolve_provider(file_path: str, is_dataurl: bool) -> OutputProvider:
         raise CLIError(str(e))
 
 
-def _setup_animator(strategy_name: str, data: ContributionData, fps: int, watermark: bool) -> Animator:
+def _setup_animator(strategy_name: str, data: ContributionData, fps: int,
+    watermark: bool) -> Animator:
     """
     Set up strategy and animator.
     """
+    # Create the appropriate strategy based on the strategy name
     if strategy_name == "column":
-        strategy: BaseStrategy = ColumnStrategy()
+        strategy = ColumnStrategy()
     elif strategy_name == "row":
         strategy = RowStrategy()
     elif strategy_name == "random":
         strategy = RandomStrategy()
     else:
-        raise CLIError(
-            f"Unknown strategy '{strategy_name}'. Available: column, row, random"
-        )
-
-    return Animator(data, strategy, fps=fps, watermark=watermark)
+        raise CLIError(f"Unknown strategy: {strategy_name}. Valid options are: column, row, random")
+    
+    # Create and return the animator
+    return Animator(strategy=strategy, data=data, fps=fps, watermark=watermark)
 
 
 def _generate_output(
