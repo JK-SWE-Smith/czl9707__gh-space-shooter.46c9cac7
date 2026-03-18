@@ -17,7 +17,7 @@ class ColumnStrategy(BaseStrategy):
     reacting to the actual game state rather than planning ahead.
     """
 
-    def generate_actions(self, game_state: "GameState") -> Iterator[Action]:
+    def generate_actions(self, game_state: 'GameState') ->Iterator[Action]:
         """
         Generate actions moving week by week, reacting to living enemies.
 
@@ -31,16 +31,16 @@ class ColumnStrategy(BaseStrategy):
         Yields:
             Action objects representing ship movements and shots
         """
-        # Process each week (column) from left to right
-        for week_idx in range(NUM_WEEKS):
-            # Keep shooting at enemies in this week until none remain
-            while True:
-                # Find all living enemies in this week
-                enemies_in_week = [e for e in game_state.enemies if e.x == week_idx]
-                total_health = sum(e.health for e in enemies_in_week)
-                flying_bullets = len([b for b in game_state.bullets if int(b.x) == week_idx])
-
-                if flying_bullets >= total_health:
-                    break
-
-                yield Action(x=week_idx, shoot=True)
+        for week in range(NUM_WEEKS):
+            # Check if there are living enemies in this week
+            enemies = game_state.get_enemies_in_week(week)
+        
+            # While there are living enemies in this week, shoot them
+            while enemies:
+                yield Action.SHOOT
+                # Re-check enemies after shooting (react to actual game state)
+                enemies = game_state.get_enemies_in_week(week)
+        
+            # Move to next week if not the last week
+            if week < NUM_WEEKS - 1:
+                yield Action.MOVE_RIGHT
