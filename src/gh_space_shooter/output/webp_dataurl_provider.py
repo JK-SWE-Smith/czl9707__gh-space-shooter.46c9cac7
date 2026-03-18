@@ -103,11 +103,6 @@ class WebpDataUrlOutputProvider(OutputProvider):
                 f"Start marker '{_SECTION_START_MARKER}' not found in file. "
                 f"Please add both '{_SECTION_START_MARKER}' and '{_SECTION_END_MARKER}' markers to your file."
             )
-        if end_idx == -1:
-            raise ValueError(
-                f"End marker '{_SECTION_END_MARKER}' not found in file. "
-                f"Please add both '{_SECTION_START_MARKER}' and '{_SECTION_END_MARKER}' markers to your file."
-            )
 
         # Validate marker order
         if start_idx > end_idx:
