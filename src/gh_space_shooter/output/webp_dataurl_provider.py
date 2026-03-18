@@ -89,9 +89,7 @@ class WebpDataUrlOutputProvider(OutputProvider):
                 f.write(_SECTION_END_MARKER + "\n")
             return
         except FileExistsError:
-            # File exists - read contents
-            with open(self.path, "r") as f:
-                content = f.read()
+            pass
 
         # Find start and end markers
         start_idx = content.find(_SECTION_START_MARKER)
