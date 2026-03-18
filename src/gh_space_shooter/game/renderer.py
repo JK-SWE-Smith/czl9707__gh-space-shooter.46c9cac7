@@ -11,7 +11,8 @@ WATERMARK_TEXT = "by czl9707/gh-space-shooter"
 
 class Renderer:
     """Renders game state as PIL Images."""
-    def __init__(self, game_state: GameState, render_context: RenderContext, watermark: bool = False):
+    def __init__(self, game_state: GameState, render_context: RenderContext,
+        watermark: bool=False):
         """
         Initialize renderer.
 
@@ -23,11 +24,8 @@ class Renderer:
         self.game_state = game_state
         self.context = render_context
         self.watermark = watermark
-
-        self.grid_width = NUM_WEEKS * (self.context.cell_size + self.context.cell_spacing)
-        self.grid_height = SHIP_POSITION_Y * (self.context.cell_size + self.context.cell_spacing)
-        self.width = self.grid_width + 2 * self.context.padding
-        self.height = self.grid_height + 2 * self.context.padding
+        self.width = render_context.width
+        self.height = render_context.height
 
     def render_frame(self) -> Image.Image:
         """
