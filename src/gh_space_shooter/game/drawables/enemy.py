@@ -46,13 +46,31 @@ class Enemy(Drawable):
         """Update enemy state for next frame (enemies don't animate currently)."""
         pass
 
-    def draw(self, draw: ImageDraw.ImageDraw, context: "RenderContext") -> None:
+    def draw(self, draw: ImageDraw.ImageDraw, context: 'RenderContext') ->None:
         """Draw the enemy at its position with rounded corners."""
-        x, y = context.get_cell_position(self.x, self.y)
-        color = context.enemy_colors.get(self.health, context.enemy_colors[1])
-
+        # Get pixel position from grid coordinates
+        x, y = context.get_position(self.x, self.y)
+        cell_size = context.cell_size
+    
+        # Calculate padding and actual size
+        padding = cell_size // 8
+        size = cell_size - padding * 2
+    
+        # Color based on health (green = healthy, red = low health)
+        health_colors = {
+            4: (50, 200, 50),    # Green - full health
+            3: (200, 200, 50),   # Yellow
+            2: (200, 150, 50),   # Orange
+            1: (200, 50, 50),    # Red - critical
+        }
+        color = health_colors.get(self.health, (50, 200, 50))
+    
+        # Draw rounded rectangle
+        corner_radius = size // 3
         draw.rounded_rectangle(
-            [x, y, x + context.cell_size, y + context.cell_size],
-            radius=2,
+            [x + padding, y + padding, x + padding + size, y + padding + size],
+            radius=corner_radius,
             fill=color,
+            outline=(0, 0, 0),
+            width=1
         )
