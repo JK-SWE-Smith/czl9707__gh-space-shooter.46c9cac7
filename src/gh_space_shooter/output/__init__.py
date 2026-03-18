@@ -14,9 +14,7 @@ _PROVIDER_MAP: dict[str, type[OutputProvider]] = {
 }
 
 
-def resolve_output_provider(
-    file_path: str,
-) -> OutputProvider:
+def resolve_output_provider(file_path: str) ->OutputProvider:
     """
     Resolve the appropriate output provider based on file extension.
 
@@ -30,15 +28,10 @@ def resolve_output_provider(
         ValueError: If file extension is not supported
     """
     ext = Path(file_path).suffix.lower()
-
-    if ext not in _PROVIDER_MAP:
-        supported = ", ".join(_PROVIDER_MAP.keys())
-        raise ValueError(
-            f"Unsupported output format: {ext}. Supported formats: {supported}"
-        )
-
-    provider_class = _PROVIDER_MAP[ext]
-    return provider_class(file_path)
+    provider_class = _PROVIDER_MAP.get(ext)
+    if provider_class is None:
+        raise ValueError(f"Unsupported file extension: {ext}")
+    return provider_class()
 
 
 __all__ = [
