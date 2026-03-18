@@ -22,32 +22,35 @@ class GameState(Drawable):
         Args:
             contribution_data: The GitHub contribution data
         """
-        self.starfield = Starfield()
-        self.ship = Ship(self)
-        self.enemies: List[Enemy] = []
+        super().__init__()
+        self.contribution_data = contribution_data
+        self.ship = Ship()
         self.bullets: List[Bullet] = []
+        self.enemies: List[Enemy] = []
         self.explosions: List[Explosion] = []
-
+        self.starfield = Starfield()
+        self.shoot_cooldown = 0.0
         self._initialize_enemies(contribution_data)
 
     def _initialize_enemies(self, contribution_data: ContributionData):
         """Create enemies based on contribution levels."""
-        weeks = contribution_data["weeks"]
-        for week_idx, week in enumerate(weeks):
-            for day_idx, day in enumerate(week["days"]):
-                level = day["level"]
-                if level <= 0:
-                    continue
-                enemy = Enemy(x=week_idx, y=day_idx, health=level, game_state=self)
+        # Create enemies based on contribution data
+        # Each contribution level creates an enemy at a corresponding position
+        for i, contribution in enumerate(contribution_data.contributions):
+            if contribution.count > 0:
+                # Create enemy with level based on contribution count
+                level = min(contribution.count // 10, 3)  # Max level 3
+                enemy = Enemy(x=(i % 7) * 50 + 50, y=i // 7 * 50 + 50, level=level)
                 self.enemies.append(enemy)
 
     def shoot(self) -> None:
         """
         Ship shoots a bullet and starts cooldown timer.
         """
-        bullet = Bullet(int(self.ship.x), game_state=self)
-        self.bullets.append(bullet)
-        self.ship.shoot_cooldown = SHIP_SHOOT_COOLDOWN
+        if self.shoot_cooldown <= 0:
+            bullet = Bullet(self.ship.x, self.ship.y)
+            self.bullets.append(bullet)
+            self.shoot_cooldown = SHIP_SHOOT_COOLDOWN
 
     def is_complete(self) -> bool:
         """Check if game is complete (all enemies destroyed)."""
@@ -55,7 +58,7 @@ class GameState(Drawable):
 
     def can_take_action(self) -> bool:
         """Check if ship can take an action (not moving and can shoot)."""
-        return not self.ship.is_moving() and self.ship.can_shoot()
+        return self.shoot_cooldown <= 0 and not self.ship.is_moving
 
     def animate(self, delta_time: float) -> None:
         """Update all game objects for next frame.
@@ -63,22 +66,62 @@ class GameState(Drawable):
         Args:
             delta_time: Time elapsed since last frame in seconds.
         """
+        # Update starfield
         self.starfield.animate(delta_time)
-        self.ship.animate(delta_time)
-        for enemy in self.enemies:
-            enemy.animate(delta_time)
-        for bullet in self.bullets:
-            bullet.animate(delta_time)
-        for explosion in self.explosions:
-            explosion.animate(delta_time)
 
-    def draw(self, draw: ImageDraw.ImageDraw, context: "RenderContext") -> None:
+        # Update ship
+        self.ship.animate(delta_time)
+
+        # Update shoot cooldown
+        if self.shoot_cooldown > 0:
+            self.shoot_cooldown -= delta_time
+
+        # Update bullets
+        for bullet in self.bullets[:]:
+            bullet.animate(delta_time)
+            if bullet.is_off_screen():
+                self.bullets.remove(bullet)
+
+        # Update enemies
+        for enemy in self.enemies[:]:
+            enemy.animate(delta_time)
+
+        # Update explosions
+        for explosion in self.explosions[:]:
+            explosion.animate(delta_time)
+            if explosion.is_complete():
+                self.explosions.remove(explosion)
+
+        # Check bullet-enemy collisions
+        for bullet in self.bullets[:]:
+            for enemy in self.enemies[:]:
+                if bullet.collides_with(enemy):
+                    # Create explosion
+                    explosion = Explosion(enemy.x, enemy.y)
+                    self.explosions.append(explosion)
+                    # Remove enemy and bullet
+                    if enemy in self.enemies:
+                        self.enemies.remove(enemy)
+                    if bullet in self.bullets:
+                        self.bullets.remove(bullet)
+                    break
+
+    def draw(self, draw: ImageDraw.ImageDraw, context: 'RenderContext') -> None:
         """Draw all game objects including the grid."""
+        # Draw starfield background
         self.starfield.draw(draw, context)
+
+        # Draw enemies
         for enemy in self.enemies:
             enemy.draw(draw, context)
-        for explosion in self.explosions:
-            explosion.draw(draw, context)
+
+        # Draw ship
+        self.ship.draw(draw, context)
+
+        # Draw bullets
         for bullet in self.bullets:
             bullet.draw(draw, context)
-        self.ship.draw(draw, context)
+
+        # Draw explosions
+        for explosion in self.explosions:
+            explosion.draw(draw, context)
