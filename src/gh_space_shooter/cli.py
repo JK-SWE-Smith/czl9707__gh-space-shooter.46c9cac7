@@ -248,20 +248,6 @@ def _generate_output(
     # Setup strategy and animator
     animator = _setup_animator(strategy_name, data, fps, watermark)
 
-    # Encode and write
-    try:
-        encoded = provider.encode(animator.generate_frames(max_frames), 1000 // fps)
-        provider.write(encoded)
-
-        # Console output based on provider type
-        if isinstance(provider, WebpDataUrlOutputProvider):
-            console.print(f"[green]✓[/green] Data URL written to {provider.path}")
-        else:
-            ext = Path(provider.path).suffix[1:].upper()
-            console.print(f"[green]✓[/green] {ext} saved to {provider.path}")
-    except Exception as e:
-        raise CLIError(f"Failed to generate output: {e}")
-
 
 app = typer.Typer()
 app.command()(main)
