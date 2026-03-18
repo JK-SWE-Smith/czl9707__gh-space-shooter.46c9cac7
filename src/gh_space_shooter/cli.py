@@ -91,46 +91,6 @@ def main(
       # Load from saved file
       gh-space-shooter --raw-input data.json
     """
-    try:
-        if not username:
-            raise CLIError("Username is required")
-
-        # Validate mutual exclusivity of output options
-        if out and write_dataurl_to:
-            raise CLIError(
-                "Cannot specify both --output and --write-dataurl-to. Choose one."
-            )
-        if not out and not write_dataurl_to:
-            out = f"{username}-gh-space-shooter.gif"
-
-        # Load data from file or GitHub
-        if raw_input:
-            data = _load_data_from_file(raw_input)
-        else:
-            data = _load_data_from_github(username)
-
-        # Display the data
-        printer = ContributionConsolePrinter()
-        printer.display_stats(data)
-        printer.display_contribution_graph(data)
-
-        # Save to file if requested
-        if raw_output:
-            _save_data_to_file(data, raw_output)
-
-        # Generate output if requested
-        if write_dataurl_to or out:
-            output_path = write_dataurl_to or out
-            provider = _resolve_provider(output_path, bool(write_dataurl_to))
-            _generate_output(data, provider, strategy, fps, watermark, max_frames)
-
-    except CLIError as e:
-        err_console.print(f"[bold red]Error:[/bold red] {e}")
-        sys.exit(1)
-
-    except Exception as e:
-        err_console.print(f"[bold red]Unexpected error:[/bold red] {e}")
-        sys.exit(1)
 
 
 def _load_env_and_validate() -> str:
@@ -200,11 +160,11 @@ def _setup_animator(strategy_name: str, data: ContributionData, fps: int, waterm
     elif strategy_name == "row":
         strategy = RowStrategy()
     elif strategy_name == "random":
-        strategy = RandomStrategy()
-    else:
         raise CLIError(
             f"Unknown strategy '{strategy_name}'. Available: column, row, random"
         )
+    else:
+        strategy = RandomStrategy()
 
     return Animator(data, strategy, fps=fps, watermark=watermark)
 
