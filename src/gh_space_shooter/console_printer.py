@@ -41,12 +41,11 @@ class ContributionConsolePrinter:
 
             # Print colored blocks for this day across all weeks
             for week in weeks:
-                
+            
                 if day_idx < len(week["days"]):
-                    day = week["days"][day_idx]
                     level = day["level"]
                 else:
-                    level = 0
+                    pass
                 self._print_block(level)
 
             console.print()  # New line after each day row
