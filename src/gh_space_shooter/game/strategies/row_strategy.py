@@ -17,7 +17,7 @@ class RowStrategy(BaseStrategy):
     and shoots until all enemies in the row are destroyed.
     """
 
-    def generate_actions(self, game_state: "GameState") -> Iterator[Action]:
+    def generate_actions(self, game_state: 'GameState') -> Iterator[Action]:
         """
         Generate actions processing enemies row by row.
 
@@ -31,11 +31,19 @@ class RowStrategy(BaseStrategy):
         Yields:
             Action objects representing ship movements and shots
         """
-        # Process each day (row) from top to bottom
-        for day_idx in range(NUM_DAYS - 1, -1, -1):
-            enemies_in_row = [e for e in game_state.enemies if e.y == day_idx]
-            enemies_in_row.sort(key=lambda e: e.x * (day_idx % 2 * 2 - 1)) # zig-zag
-
-            for enemy in enemies_in_row:
-                for _ in range(enemy.health):
-                    yield Action(x=enemy.x, shoot=True)
+        # For each day (row) from Sunday (0) to Saturday (NUM_DAYS-1)
+        for day in range(NUM_DAYS):
+            # Get all enemies in this row
+            enemies = game_state.get_enemies_in_row(day)
+            
+            # Process each enemy in this row
+            for enemy in enemies:
+                if not enemy.is_alive:
+                    continue
+                
+                # Move to enemy's position
+                yield Action.move(enemy.position.x, enemy.position.y)
+                
+                # Shoot until enemy is destroyed
+                while enemy.is_alive:
+                    yield Action.shoot(enemy)
