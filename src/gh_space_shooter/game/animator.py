@@ -40,7 +40,7 @@ class Animator:
         # Used to scale all speeds (cells/second) to per-frame movement
         self.delta_time = 1.0 / fps
 
-    def generate_frames(self, max_frames: int | None = None) -> Iterator[Image.Image]:
+    def generate_frames(self, max_frames: (int | None)=None) ->Iterator[Image.Image]:
         """
         Generate all animation frames.
 
@@ -48,15 +48,14 @@ class Animator:
             Iterator of PIL Images representing animation frames
         """
         game_state = GameState(self.contribution_data)
-        renderer = Renderer(game_state, RenderContext.darkmode(), watermark=self.watermark)
-        
-        if max_frames is not None:
-            gen = self._generate_frames(game_state, renderer)
-            while max_frames > 0:
-                max_frames -= 1
-                yield next(gen)
-        else:
-            yield from self._generate_frames(game_state, renderer)
+        renderer = Renderer(game_state, self.watermark)
+    
+        frame_count = 0
+        for frame in self._generate_frames(game_state, renderer):
+            if max_frames is not None and frame_count >= max_frames:
+                break
+            yield frame
+            frame_count += 1
         
 
     def _generate_frames(
