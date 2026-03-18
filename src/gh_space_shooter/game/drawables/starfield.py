@@ -64,9 +64,6 @@ class Starfield(Drawable):
             size = star["size"]
             # Convert grid position to pixel position
             x, y = context.get_cell_position(star_x, star_y)
-
-            # Calculate star color (white with varying brightness)
-            star_brightness = int(255 * brightness)
             star_color = (star_brightness, star_brightness, star_brightness, 255)
 
             # Draw star as a small rectangle or point
@@ -76,6 +73,6 @@ class Starfield(Drawable):
             else:
                 # Slightly larger star (2x2)
                 draw.rectangle(
-                    [x, y, x + size - 1, y + size - 1],
+                    [x, y, x - 1, y + size - 1],
                     fill=star_color
                 )
