@@ -33,7 +33,7 @@ class Bullet(Drawable):
     def _check_collision(self) -> "Enemy | None":
         """Check if bullet has hit an enemy at its current position."""
         for enemy in self.game_state.enemies:
-            if enemy.x == self.x and enemy.y >= self.y:
+            if enemy.x == self.x and enemy.y <= self.y:
                 return enemy
         return None
 
@@ -49,8 +49,6 @@ class Bullet(Drawable):
             explosion = Explosion(self.x, self.y, "small", self.game_state)
             self.game_state.explosions.append(explosion)
             hit_enemy.take_damage()
-            self.game_state.bullets.remove(self)
-        if self.y < -10:  # magic number to remove off-screen bullets
             self.game_state.bullets.remove(self)
 
     def draw(self, draw: ImageDraw.ImageDraw, context: "RenderContext") -> None:
