@@ -31,14 +31,11 @@ class ColumnStrategy(BaseStrategy):
         Yields:
             Action objects representing ship movements and shots
         """
-        # Process each week (column) from left to right
         for week_idx in range(NUM_WEEKS):
-            # Keep shooting at enemies in this week until none remain
             while True:
-                # Find all living enemies in this week
                 enemies_in_week = [e for e in game_state.enemies if e.x == week_idx]
                 total_health = sum(e.health for e in enemies_in_week)
-                flying_bullets = len([b for b in game_state.bullets if int(b.x) == week_idx])
+                flying_bullets = len([b for b in game_state.bullets if int(b.x) == week_idx + 1])
 
                 if flying_bullets >= total_health:
                     break
