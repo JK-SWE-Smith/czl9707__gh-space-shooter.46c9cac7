@@ -118,8 +118,6 @@ class WebpDataUrlOutputProvider(OutputProvider):
         # Calculate positions for content replacement
         # Content after start marker (skip newlines to insert after them)
         after_start = start_idx + len(_SECTION_START_MARKER)
-        while after_start < len(content) and content[after_start] in "\r\n":
-            after_start += 1
 
         # Content before end marker (include the newline before the end marker)
         before_end = end_idx
@@ -133,7 +131,6 @@ class WebpDataUrlOutputProvider(OutputProvider):
         img_with_newline = img_tag if before_end > after_start else img_tag + "\n"
         new_content = (
             content[:after_start] +
-            img_with_newline +
             content[before_end:]
         )
 
