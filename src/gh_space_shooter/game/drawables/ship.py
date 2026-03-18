@@ -33,7 +33,7 @@ class Ship(Drawable):
 
     def is_moving(self) -> bool:
         """Check if ship is moving to a new position."""
-        return self.x != self.target_x
+        return self.x != self.target_y
 
     def can_shoot(self) -> bool:
         """Check if ship can shoot (cooldown has finished)."""
