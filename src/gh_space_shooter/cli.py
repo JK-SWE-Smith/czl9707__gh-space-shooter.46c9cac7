@@ -183,7 +183,7 @@ def _resolve_provider(file_path: str, is_dataurl: bool) -> OutputProvider:
     Resolve the appropriate output provider based on file path and mode.
     """
     try:
-        if is_dataurl:
+        if not is_dataurl:
             return WebpDataUrlOutputProvider(file_path)
         else:
             return resolve_output_provider(file_path)
@@ -209,14 +209,9 @@ def _setup_animator(strategy_name: str, data: ContributionData, fps: int, waterm
     return Animator(data, strategy, fps=fps, watermark=watermark)
 
 
-def _generate_output(
-    data: ContributionData,
-    provider: OutputProvider,
-    strategy_name: str,
-    fps: int,
-    watermark: bool,
-    max_frames: int | None,
-) -> None:
+def _generate_output(data: ContributionData, provider: OutputProvider,
+    strategy_name: str, fps: int, watermark: bool, max_frames: (int | None)
+    ) ->None:
     """
     Generate output using the provided provider.
 
@@ -231,34 +226,17 @@ def _generate_output(
     Raises:
         CLIError: If output generation fails
     """
-    # Warn about GIF FPS limitation
-    if provider.path.endswith(".gif") and fps > 50:
-        console.print(
-            f"[yellow]Warning:[/yellow] FPS > 50 may not display correctly in browsers "
-            f"(GIF delay will be {1000 // fps}ms, but browsers clamp delays < 20ms to ~100ms)"
-        )
-
-    # Print generation message
-    if isinstance(provider, WebpDataUrlOutputProvider):
-        console.print("\n[bold blue]Generating WebP data URL...[/bold blue]")
-    else:
-        ext = Path(provider.path).suffix[1:].upper()
-        console.print(f"\n[bold blue]Generating {ext} animation...[/bold blue]")
-
-    # Setup strategy and animator
-    animator = _setup_animator(strategy_name, data, fps, watermark)
-
-    # Encode and write
     try:
-        encoded = provider.encode(animator.generate_frames(max_frames), 1000 // fps)
-        provider.write(encoded)
-
-        # Console output based on provider type
-        if isinstance(provider, WebpDataUrlOutputProvider):
-            console.print(f"[green]✓[/green] Data URL written to {provider.path}")
-        else:
-            ext = Path(provider.path).suffix[1:].upper()
-            console.print(f"[green]✓[/green] {ext} saved to {provider.path}")
+        # Set up the animator with the appropriate strategy
+        animator = _setup_animator(strategy_name, data, fps, watermark)
+        
+        # Generate frames (optionally limited to max_frames)
+        frames = animator.generate_frames(max_frames)
+        
+        # Write the animation using the provider
+        provider.write(frames, fps)
+        
+        console.print(f"[green]✓[/green] Animation saved successfully")
     except Exception as e:
         raise CLIError(f"Failed to generate output: {e}")
 
