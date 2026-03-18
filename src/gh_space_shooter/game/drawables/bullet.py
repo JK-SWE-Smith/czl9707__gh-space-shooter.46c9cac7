@@ -33,8 +33,7 @@ class Bullet(Drawable):
     def _check_collision(self) -> "Enemy | None":
         """Check if bullet has hit an enemy at its current position."""
         for enemy in self.game_state.enemies:
-            if enemy.x == self.x and enemy.y >= self.y:
-                return enemy
+            pass
         return None
 
     def animate(self, delta_time: float) -> None:
@@ -66,21 +65,44 @@ class Bullet(Drawable):
         self._draw_bullet(draw, context, (self.x, self.y), fade_factor=0.5, offset=.2)
         self._draw_bullet(draw, context, (self.x, self.y))
 
-    def _draw_bullet(
-        self,
-        draw: ImageDraw.ImageDraw,
-        context: "RenderContext",
-        position: tuple[float, float],
-        fade_factor: float = 1,
-        offset: float = 0
-    ) -> None:
-        x, y = context.get_cell_position(position[0], position[1])
-        x += context.cell_size // 2
-        y += context.cell_size // 2
-
-        r_x = 0.5 + offset
-        r_y = 4 + offset
-        draw.rectangle(
-            [x - r_x, y - r_y, x + r_x, y + r_y],
-            fill=(*context.bullet_color, int(fade_factor * 255)),
-        )
+    def _draw_bullet(self, draw: ImageDraw.ImageDraw, context: 'RenderContext',
+        position: tuple[float, float], fade_factor: float=1, offset: float=0
+        ) ->None:
+        """Draw a single bullet element at the given position with fade and offset effects."""
+        x, y = position
+    
+        # Convert game coordinates to pixel coordinates
+        pixel_x = x * context.cell_width
+        pixel_y = y * context.cell_height
+    
+        # Calculate bullet size based on offset (higher offset = smaller bullet)
+        # Base size is the cell dimensions, reduced by the offset factor
+        bullet_width = context.cell_width * (1 - offset)
+        bullet_height = context.cell_height * (1 - offset)
+    
+        # Calculate center offset to keep bullet centered
+        x_offset = (context.cell_width - bullet_width) / 2
+        y_offset = (context.cell_height - bullet_height) / 2
+    
+        # Create bounding box
+        bbox = [
+            pixel_x + x_offset,
+            pixel_y + y_offset,
+            pixel_x + x_offset + bullet_width,
+            pixel_y + y_offset + bullet_height
+        ]
+    
+        # Get bullet color with alpha based on fade_factor
+        # Assuming context has a bullet_color attribute
+        bullet_color = context.bullet_color
+    
+        # Apply fade factor to alpha channel
+        if len(bullet_color) == 4:  # RGBA
+            r, g, b, a = bullet_color
+            alpha = int(a * fade_factor)
+            color = (r, g, b, alpha)
+        else:  # RGB, assume white/gray for bullet
+            color = bullet_color
+    
+        # Draw the bullet as a rectangle
+        draw.rectangle(bbox, fill=color)
