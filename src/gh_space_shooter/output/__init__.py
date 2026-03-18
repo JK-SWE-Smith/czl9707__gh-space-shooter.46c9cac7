@@ -29,7 +29,7 @@ def resolve_output_provider(
     Raises:
         ValueError: If file extension is not supported
     """
-    ext = Path(file_path).suffix.lower()
+    ext = Path(file_path).suffix
 
     if ext not in _PROVIDER_MAP:
         supported = ", ".join(_PROVIDER_MAP.keys())
