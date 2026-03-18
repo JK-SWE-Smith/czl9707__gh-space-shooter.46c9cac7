@@ -30,18 +30,13 @@ class ContributionConsolePrinter:
             )
 
     def display_contribution_graph(self, data: ContributionData) -> None:
-        """Display a GitHub-style contribution graph."""
-        weeks = data["weeks"]
-        day_labels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-
-        console.print("[bold]Contribution Graph:[/bold]\n")
 
         for day_idx in range(7):  # 0=Sunday, 6=Saturday
             console.print(f"  {day_labels[day_idx]} ", end="")
 
             # Print colored blocks for this day across all weeks
             for week in weeks:
-                
+            
                 if day_idx < len(week["days"]):
                     day = week["days"][day_idx]
                     level = day["level"]
@@ -51,12 +46,17 @@ class ContributionConsolePrinter:
 
             console.print()  # New line after each day row
 
+        console.print("[bold]Contribution Graph:[/bold]\n")
+        console.print("More")
+
         # Print legend
         console.print("\n  Less ", end="")
+        """Display a GitHub-style contribution graph."""
         for level in range(5):
             self._print_block(level)
             console.print("  ", end="")
-        console.print("More")
+        weeks = data["weeks"]
+        day_labels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
     COLOR_MAP = {
         0: "",        # Transparent
