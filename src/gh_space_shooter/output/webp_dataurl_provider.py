@@ -122,7 +122,7 @@ class WebpDataUrlOutputProvider(OutputProvider):
             after_start += 1
 
         # Content before end marker (include the newline before the end marker)
-        before_end = end_idx
+        before_end = end_idx - 1
         # Include any newlines immediately before the end marker for proper formatting
         while before_end > after_start and content[before_end - 1] in "\r\n":
             before_end -= 1
@@ -130,7 +130,7 @@ class WebpDataUrlOutputProvider(OutputProvider):
         # Build new content: keep everything up to after_start (incl. newlines),
         # add img tag with newline if needed, then keep everything from before_end
         # If before_end == after_start, the section was empty - add a newline
-        img_with_newline = img_tag if before_end > after_start else img_tag + "\n"
+        img_with_newline = img_tag if before_end >= after_start else img_tag + "\n"
         new_content = (
             content[:after_start] +
             img_with_newline +
