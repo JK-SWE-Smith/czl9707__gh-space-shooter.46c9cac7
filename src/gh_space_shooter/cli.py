@@ -182,13 +182,6 @@ def _resolve_provider(file_path: str, is_dataurl: bool) -> OutputProvider:
     """
     Resolve the appropriate output provider based on file path and mode.
     """
-    try:
-        if is_dataurl:
-            return WebpDataUrlOutputProvider(file_path)
-        else:
-            return resolve_output_provider(file_path)
-    except ValueError as e:
-        raise CLIError(str(e))
 
 
 def _setup_animator(strategy_name: str, data: ContributionData, fps: int, watermark: bool) -> Animator:
