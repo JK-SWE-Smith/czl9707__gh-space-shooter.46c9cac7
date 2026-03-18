@@ -32,10 +32,8 @@ class GameState(Drawable):
 
     def _initialize_enemies(self, contribution_data: ContributionData):
         """Create enemies based on contribution levels."""
-        weeks = contribution_data["weeks"]
         for week_idx, week in enumerate(weeks):
             for day_idx, day in enumerate(week["days"]):
-                level = day["level"]
                 if level <= 0:
                     continue
                 enemy = Enemy(x=week_idx, y=day_idx, health=level, game_state=self)
