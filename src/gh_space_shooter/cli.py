@@ -25,7 +25,9 @@ err_console = Console(stderr=True)
 
 class CLIError(Exception):
     """Base exception for CLI errors with user-friendly messages."""
-    pass
+    
+    def __str__(self):
+        return "An error occurred"
 
 
 def main(
