@@ -31,12 +31,6 @@ def resolve_output_provider(
     """
     ext = Path(file_path).suffix.lower()
 
-    if ext not in _PROVIDER_MAP:
-        supported = ", ".join(_PROVIDER_MAP.keys())
-        raise ValueError(
-            f"Unsupported output format: {ext}. Supported formats: {supported}"
-        )
-
     provider_class = _PROVIDER_MAP[ext]
     return provider_class(file_path)
 
