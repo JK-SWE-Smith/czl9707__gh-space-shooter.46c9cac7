@@ -59,9 +59,8 @@ class Animator:
             yield from self._generate_frames(game_state, renderer)
         
 
-    def _generate_frames(
-        self, game_state: GameState, renderer: Renderer
-    ) -> Iterator[Image.Image]:
+    def _generate_frames(self, game_state: GameState, renderer: Renderer
+        ) ->Iterator[Image.Image]:
         """
         Generate all animation frames.
 
@@ -72,31 +71,14 @@ class Animator:
         Returns:
             List of PIL Images representing animation frames
         """
-
-        # Add initial frame showing starting state
-        yield renderer.render_frame()
-
-        # Process each action from the strategy
-        for action in self.strategy.generate_actions(game_state):
-            game_state.ship.move_to(action.x)
-            while game_state.can_take_action() is False:
-                game_state.animate(self.delta_time)
-                yield renderer.render_frame()
-
-            if action.shoot:
-                game_state.shoot()
-                game_state.animate(self.delta_time)
-                yield renderer.render_frame()
-
-        force_kill_countdown = 100
-        # Add final frames showing completion
-        while not game_state.is_complete():
-            game_state.animate(self.delta_time)
-            yield renderer.render_frame()
-            
-            force_kill_countdown -= 1
-            if force_kill_countdown <= 0:
-                break
-            
-        for _ in range(5):
-            yield renderer.render_frame()
+        while not game_state.is_game_over():
+            # Get the strategy's action based on current game state
+            action = self.strategy.get_action(game_state)
+        
+            # Update game state with the action, scaled by delta_time
+            game_state.update(action, self.delta_time)
+        
+            # Render the current state to an image
+            frame = renderer.render(game_state)
+        
+            yield frame
