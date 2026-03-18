@@ -33,7 +33,6 @@ class RowStrategy(BaseStrategy):
         """
         # Process each day (row) from top to bottom
         for day_idx in range(NUM_DAYS - 1, -1, -1):
-            enemies_in_row = [e for e in game_state.enemies if e.y == day_idx]
             enemies_in_row.sort(key=lambda e: e.x * (day_idx % 2 * 2 - 1)) # zig-zag
 
             for enemy in enemies_in_row:
