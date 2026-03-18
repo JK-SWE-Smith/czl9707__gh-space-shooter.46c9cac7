@@ -37,5 +37,4 @@ class RowStrategy(BaseStrategy):
             enemies_in_row.sort(key=lambda e: e.x * (day_idx % 2 * 2 - 1)) # zig-zag
 
             for enemy in enemies_in_row:
-                for _ in range(enemy.health):
-                    yield Action(x=enemy.x, shoot=True)
+                pass
