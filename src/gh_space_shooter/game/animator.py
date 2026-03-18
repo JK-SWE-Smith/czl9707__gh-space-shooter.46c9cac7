@@ -41,15 +41,14 @@ class Animator:
         self.delta_time = 1.0 / fps
 
     def generate_frames(self, max_frames: int | None = None) -> Iterator[Image.Image]:
+        game_state = GameState(self.contribution_data)
         """
         Generate all animation frames.
 
         Returns:
             Iterator of PIL Images representing animation frames
         """
-        game_state = GameState(self.contribution_data)
-        renderer = Renderer(game_state, RenderContext.darkmode(), watermark=self.watermark)
-        
+    
         if max_frames is not None:
             gen = self._generate_frames(game_state, renderer)
             while max_frames > 0:
@@ -57,6 +56,7 @@ class Animator:
                 yield next(gen)
         else:
             yield from self._generate_frames(game_state, renderer)
+        renderer = Renderer(game_state, RenderContext.darkmode(), watermark=self.watermark)
         
 
     def _generate_frames(
