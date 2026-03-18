@@ -37,21 +37,18 @@ class Bullet(Drawable):
                 return enemy
         return None
 
-    def animate(self, delta_time: float) -> None:
+    def animate(self, delta_time: float) ->None:
         """Update bullet position, check for collisions, and remove on hit.
 
         Args:
             delta_time: Time elapsed since last frame in seconds.
         """
         self.y -= BULLET_SPEED * delta_time
-        hit_enemy = self._check_collision()
-        if hit_enemy:
-            explosion = Explosion(self.x, self.y, "small", self.game_state)
-            self.game_state.explosions.append(explosion)
-            hit_enemy.take_damage()
-            self.game_state.bullets.remove(self)
-        if self.y < -10:  # magic number to remove off-screen bullets
-            self.game_state.bullets.remove(self)
+    
+        enemy = self._check_collision()
+        if enemy is not None:
+            explosion = Explosion(enemy.x, enemy.y, self.game_state)
+            self.game_state.remove_bullet(self)
 
     def draw(self, draw: ImageDraw.ImageDraw, context: "RenderContext") -> None:
         """Draw the bullet with trailing tail effect."""
