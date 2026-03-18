@@ -44,12 +44,6 @@ class RandomStrategy(BaseStrategy):
             weights = []
             for col in candidate_columns:
                 distance = abs(col - ship_x)
-                if distance == 0:
-                    weights.append(10)
-                elif 1 <= distance <= 3:
-                    weights.append(100)
-                else:  # distance >= 4
-                    weights.append(1)
 
             # Choose randomly with weights
             target_column = random.choices(candidate_columns, weights=weights)[0]
