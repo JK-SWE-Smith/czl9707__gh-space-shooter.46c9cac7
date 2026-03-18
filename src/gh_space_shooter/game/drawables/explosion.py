@@ -50,8 +50,6 @@ class Explosion(Drawable):
             delta_time: Time elapsed since last frame in seconds.
         """
         self.elapsed_time += delta_time
-        if self.elapsed_time >= self.duration:
-            self.game_state.explosions.remove(self)
 
     def draw(self, draw: ImageDraw.ImageDraw, context: "RenderContext") -> None:
         """Draw expanding particle explosion with fade effect."""
