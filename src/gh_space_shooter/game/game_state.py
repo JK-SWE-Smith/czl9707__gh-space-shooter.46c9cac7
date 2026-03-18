@@ -72,13 +72,25 @@ class GameState(Drawable):
         for explosion in self.explosions:
             explosion.animate(delta_time)
 
-    def draw(self, draw: ImageDraw.ImageDraw, context: "RenderContext") -> None:
+    def draw(self, draw: ImageDraw.ImageDraw, context: 'RenderContext') ->None:
         """Draw all game objects including the grid."""
+        # Draw background starfield
         self.starfield.draw(draw, context)
+    
+        # Draw the grid
+        context.draw_grid(draw)
+    
+        # Draw enemies
         for enemy in self.enemies:
             enemy.draw(draw, context)
-        for explosion in self.explosions:
-            explosion.draw(draw, context)
+    
+        # Draw bullets
         for bullet in self.bullets:
             bullet.draw(draw, context)
+    
+        # Draw ship
         self.ship.draw(draw, context)
+    
+        # Draw explosions (on top)
+        for explosion in self.explosions:
+            explosion.draw(draw, context)
