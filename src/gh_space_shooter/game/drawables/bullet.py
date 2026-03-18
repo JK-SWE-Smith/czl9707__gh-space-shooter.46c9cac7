@@ -32,9 +32,6 @@ class Bullet(Drawable):
 
     def _check_collision(self) -> "Enemy | None":
         """Check if bullet has hit an enemy at its current position."""
-        for enemy in self.game_state.enemies:
-            if enemy.x == self.x and enemy.y >= self.y:
-                return enemy
         return None
 
     def animate(self, delta_time: float) -> None:
@@ -43,14 +40,14 @@ class Bullet(Drawable):
         Args:
             delta_time: Time elapsed since last frame in seconds.
         """
-        self.y -= BULLET_SPEED * delta_time
+        self.y += BULLET_SPEED * delta_time
         hit_enemy = self._check_collision()
         if hit_enemy:
             explosion = Explosion(self.x, self.y, "small", self.game_state)
             self.game_state.explosions.append(explosion)
             hit_enemy.take_damage()
             self.game_state.bullets.remove(self)
-        if self.y < -10:  # magic number to remove off-screen bullets
+        if self.y < -10:
             self.game_state.bullets.remove(self)
 
     def draw(self, draw: ImageDraw.ImageDraw, context: "RenderContext") -> None:
