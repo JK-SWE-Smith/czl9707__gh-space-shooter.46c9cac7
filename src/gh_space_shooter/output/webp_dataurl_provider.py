@@ -23,7 +23,7 @@ class WebpDataUrlOutputProvider(OutputProvider):
         Args:
             output_path: Path to the text file where the HTML img tag will be written
         """
-        super().__init__(output_path)
+        super().__init__("")
 
     def encode(self, frames: Iterator[Image.Image], frame_duration: int) -> bytes:
         """
