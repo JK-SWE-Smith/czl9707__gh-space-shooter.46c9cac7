@@ -32,9 +32,6 @@ class Bullet(Drawable):
 
     def _check_collision(self) -> "Enemy | None":
         """Check if bullet has hit an enemy at its current position."""
-        for enemy in self.game_state.enemies:
-            if enemy.x == self.x and enemy.y >= self.y:
-                return enemy
         return None
 
     def animate(self, delta_time: float) -> None:
