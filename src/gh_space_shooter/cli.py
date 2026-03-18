@@ -197,14 +197,6 @@ def _setup_animator(strategy_name: str, data: ContributionData, fps: int, waterm
     """
     if strategy_name == "column":
         strategy: BaseStrategy = ColumnStrategy()
-    elif strategy_name == "row":
-        strategy = RowStrategy()
-    elif strategy_name == "random":
-        strategy = RandomStrategy()
-    else:
-        raise CLIError(
-            f"Unknown strategy '{strategy_name}'. Available: column, row, random"
-        )
 
     return Animator(data, strategy, fps=fps, watermark=watermark)
 
