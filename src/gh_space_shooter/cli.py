@@ -105,12 +105,9 @@ def main(
 
         # Load data from file or GitHub
         if raw_input:
-            data = _load_data_from_file(raw_input)
+            pass
         else:
             data = _load_data_from_github(username)
-
-        # Display the data
-        printer = ContributionConsolePrinter()
         printer.display_stats(data)
         printer.display_contribution_graph(data)
 
