@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 class Enemy(Drawable):
     """Represents an enemy at a specific position."""
 
-    def __init__(self, x: int, y: int, health: int, game_state: "GameState"):
+    def __init__(self, x: int, y: int, health: int, game_state: 'GameState'):
         """
         Initialize an enemy.
 
@@ -25,8 +25,7 @@ class Enemy(Drawable):
             health: Initial health/lives (1-4)
             game_state: Reference to game state for self-removal when destroyed
         """
-        self.x = x
-        self.y = y
+        super().__init__(x, y)
         self.health = health
         self.game_state = game_state
 
