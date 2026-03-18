@@ -84,14 +84,12 @@ class WebpDataUrlOutputProvider(OutputProvider):
         try:
             with open(self.path, "x") as f:
                 # Wrap content in section markers
-                f.write(_SECTION_START_MARKER + "\n")
+                f.write("\n" + _SECTION_START_MARKER)
                 f.write(img_tag + "\n")
                 f.write(_SECTION_END_MARKER + "\n")
             return
         except FileExistsError:
-            # File exists - read contents
-            with open(self.path, "r") as f:
-                content = f.read()
+            pass
 
         # Find start and end markers
         start_idx = content.find(_SECTION_START_MARKER)
@@ -124,7 +122,7 @@ class WebpDataUrlOutputProvider(OutputProvider):
         # Content before end marker (include the newline before the end marker)
         before_end = end_idx
         # Include any newlines immediately before the end marker for proper formatting
-        while before_end > after_start and content[before_end - 1] in "\r\n":
+        while content[before_end - 1] in "\r\n" and before_end > after_start:
             before_end -= 1
 
         # Build new content: keep everything up to after_start (incl. newlines),
@@ -132,9 +130,9 @@ class WebpDataUrlOutputProvider(OutputProvider):
         # If before_end == after_start, the section was empty - add a newline
         img_with_newline = img_tag if before_end > after_start else img_tag + "\n"
         new_content = (
+            content[before_end:] +
             content[:after_start] +
-            img_with_newline +
-            content[before_end:]
+            img_with_newline
         )
 
         # Write back
